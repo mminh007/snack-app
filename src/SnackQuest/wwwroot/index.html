@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Snack Quest — Pick Your Next Bite</title>
+  <link rel="stylesheet" href="/css/styles.css" />
+</head>
+<body>
+  <div class="page-shell">
+    <header class="hero">
+      <div class="hero-badge">Zero-Cost Azure Demo</div>
+      <h1>Snack Quest</h1>
+      <p class="hero-subtitle">Browse crisp savory bites, cozy sweets, and chilled drinks — or let Surprise Me pick one for you.</p>
+    </header>
+
+    <section class="controls-bar" aria-label="Snack filters and random picker">
+      <div class="filter-group" role="group" aria-label="Filter snacks by category">
+        <button type="button" class="filter-btn is-active" data-category="all" aria-pressed="true">
+          <span>All</span>
+          <span class="count-badge" data-count-for="all">9</span>
+        </button>
+        <button type="button" class="filter-btn" data-category="savory" aria-pressed="false">
+          <span>Savory</span>
+          <span class="count-badge" data-count-for="savory">3</span>
+        </button>
+        <button type="button" class="filter-btn" data-category="sweet" aria-pressed="false">
+          <span>Sweet</span>
+          <span class="count-badge" data-count-for="sweet">3</span>
+        </button>
+        <button type="button" class="filter-btn" data-category="drinks" aria-pressed="false">
+          <span>Drinks</span>
+          <span class="count-badge" data-count-for="drinks">3</span>
+        </button>
+      </div>
+
+      <div class="action-group">
+        <button type="button" id="surprise-btn" class="surprise-btn">
+          <svg class="surprise-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <path d="M12 2l2.1 5.9L20 10l-5.9 2.1L12 18l-2.1-5.9L4 10l5.9-2.1L12 2zm7 13l1.1 2.9L23 19l-2.9 1.1L19 23l-1.1-2.9L15 19l2.9-1.1L19 15z" fill="currentColor" />
+          </svg>
+          <span>Surprise Me!</span>
+        </button>
+        <button type="button" id="clear-surprise-btn" class="clear-btn" aria-label="Clear surprise highlight" hidden>
+          Clear
+        </button>
+      </div>
+    </section>
+
+    <div id="status-banner" class="status-banner" role="status" hidden>
+      <span id="status-message">Could not load snacks right now.</span>
+      <button type="button" id="retry-btn" class="retry-btn">Retry</button>
+    </div>
+
+    <main>
+      <div id="snack-grid" class="snack-grid" role="list" aria-label="Snack cards"></div>
+    </main>
+
+    <div id="sr-announcer" class="sr-only" aria-live="polite"></div>
+  </div>
+
+  <script src="/lib/jquery/jquery-3.7.1.min.js"></script>
+  <script src="/js/app.js"></script>
+</body>
+</html>

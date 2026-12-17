@@ -163,4 +163,24 @@ public class SnacksApiTests : IClassFixture<WebApplicationFactory<Program>>
         var body = await response.Content.ReadAsStringAsync();
         Assert.Contains("jQuery", body, StringComparison.Ordinal);
     }
+
+    [Fact]
+    public async Task RootIndexPage_ServesHtmlWithFiltersAndSurpriseButton()
+    {
+        var response = await _client.GetAsync("/");
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.Equal("text/html", response.Content.Headers.ContentType?.MediaType);
+
+        var html = await response.Content.ReadAsStringAsync();
+        Assert.Contains("Snack Quest", html, StringComparison.Ordinal);
+        Assert.Contains("data-category=\"all\"", html, StringComparison.Ordinal);
+        Assert.Contains("data-category=\"savory\"", html, StringComparison.Ordinal);
+        Assert.Contains("data-category=\"sweet\"", html, StringComparison.Ordinal);
+        Assert.Contains("data-category=\"drinks\"", html, StringComparison.Ordinal);
+        Assert.Contains("id=\"surprise-btn\"", html, StringComparison.Ordinal);
+        Assert.Contains("id=\"clear-surprise-btn\"", html, StringComparison.Ordinal);
+        Assert.Contains("/lib/jquery/jquery-3.7.1.min.js", html, StringComparison.Ordinal);
+        Assert.Contains("/js/app.js", html, StringComparison.Ordinal);
+    }
 }
