@@ -1,0 +1,13 @@
+# AI Agent & Local Dev Workflow (project-init)
+.dev/
+AGENTS.md
+.agents/
+
+# .NET build / publish artifacts
+bin/
+obj/
+publish/
+*.zip
+.vs/
+.vscode/
+
