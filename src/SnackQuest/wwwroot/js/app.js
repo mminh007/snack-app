@@ -7,7 +7,9 @@ $(function () {
 
   var activeCategory = "all";
   var lastSurpriseId = null;
-  var requestSeq = 0;
+  var listRequestSeq = 0;
+  var surpriseRequestSeq = 0;
+  var isLoadingList = false;
 
   var $grid = $("#snack-grid");
   var $filterButtons = $(".filter-btn");
@@ -102,31 +104,45 @@ $(function () {
   }
 
   function loadSnacks(category) {
-    var seq = ++requestSeq;
+    var seq = ++listRequestSeq;
+    ++surpriseRequestSeq;
+    isLoadingList = true;
     activeCategory = category;
     lastSurpriseId = null;
     setActiveButton(category);
     clearSurpriseHighlight();
     hideError();
+    $surpriseBtn.prop("disabled", true);
 
     $.get("/api/snacks", { category: category })
       .done(function (response) {
-        if (seq !== requestSeq) {
+        if (seq !== listRequestSeq) {
           return;
         }
         updateCounts(response.counts);
         renderSnacks(response.items || []);
       })
       .fail(function () {
-        if (seq !== requestSeq) {
+        if (seq !== listRequestSeq) {
           return;
         }
         showError("Could not load snacks right now. Please try again.");
+      })
+      .always(function () {
+        if (seq !== listRequestSeq) {
+          return;
+        }
+        isLoadingList = false;
+        $surpriseBtn.prop("disabled", false);
       });
   }
 
   function triggerSurprise() {
-    var seq = ++requestSeq;
+    if (isLoadingList) {
+      return;
+    }
+
+    var seq = ++surpriseRequestSeq;
     var requestedCategory = activeCategory;
     var params = { category: requestedCategory };
     if (lastSurpriseId) {
@@ -138,7 +154,7 @@ $(function () {
 
     $.get("/api/snacks/surprise", params)
       .done(function (response) {
-        if (seq !== requestSeq || !response || !response.snack) {
+        if (seq !== surpriseRequestSeq || !response || !response.snack) {
           return;
         }
         if (response.activeCategory !== activeCategory) {
@@ -164,13 +180,15 @@ $(function () {
         }
       })
       .fail(function () {
-        if (seq !== requestSeq) {
+        if (seq !== surpriseRequestSeq) {
           return;
         }
         showError("Could not pick a surprise snack right now. Please try again.");
       })
       .always(function () {
-        $surpriseBtn.prop("disabled", false);
+        if (!isLoadingList && seq === surpriseRequestSeq) {
+          $surpriseBtn.prop("disabled", false);
+        }
       });
   }
 
