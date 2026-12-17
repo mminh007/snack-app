@@ -15,14 +15,17 @@ A zero-cost Microsoft Azure learning demo built with **ASP.NET Core (`.NET 10 LT
 
 ```text
 ├── SnackQuest.sln
-├── src/SnackQuest/          # .NET 10 Controller Web API + wwwroot/ frontend & 9 PNG illustrations
-├── tests/SnackQuest.Tests/  # xUnit unit + WebApplicationFactory integration tests
+├── src/SnackQuest/           # .NET 10 Controller Web API + wwwroot/ frontend & 9 PNG illustrations
+├── src/SnackQuest.Functions/ # .NET 10 Isolated Managed Functions for Azure Static Web Apps (Free)
+├── tests/SnackQuest.Tests/   # xUnit unit + WebApplicationFactory + Functions tests
 ├── scripts/
 │   ├── deploy-azure.ps1      # Step-by-step $0 Azure App Service F1 Linux CLI deploy
-│   ├── setup-github-oidc.ps1 # One-time $0 Entra ID OIDC setup for GitHub Actions
+│   ├── setup-github-oidc.ps1 # One-time $0 Entra ID OIDC setup for GitHub Actions (App Service F1)
+│   ├── setup-azure-swa.ps1   # One-time $0 Azure Static Web Apps (Free) setup (no F1 quota needed)
 │   └── cleanup-azure.ps1     # Delete Azure resource group cleanly
 ├── .github/workflows/
-│   └── deploy-azure.yml      # Passwordless OIDC CI/CD (push to main + manual trigger)
+│   ├── deploy-azure.yml      # Passwordless OIDC CI/CD -> App Service F1
+│   └── deploy-azure-swa.yml  # GitHub Actions CI/CD -> Azure Static Web Apps (Free)
 └── docs/
     ├── README.md
     └── architecture.md      # Living system architecture & contracts
@@ -68,6 +71,17 @@ dotnet run --project src/SnackQuest/SnackQuest.csproj
    - **Secrets:** `AZURE_CLIENT_ID`, `AZURE_TENANT_ID`, `AZURE_SUBSCRIPTION_ID`
    - **Variable:** `AZURE_WEBAPP_NAME`
 3. Push to `main` (or trigger **Deploy Snack Quest to Azure (F1 OIDC)** manually in the Actions tab).
+
+### Option C — Azure Static Web Apps (`Free`, `$0/month`, no App Service `F1` quota needed)
+
+1. Run the one-time SWA setup script locally (creates a Free Static Web App in `eastasia` and prints the deployment token):
+   ```powershell
+   az login
+   ./scripts/setup-azure-swa.ps1 -Location eastasia
+   ```
+2. Add the printed secret in GitHub repository settings (**Settings → Secrets and variables → Actions → Secrets**):
+   - `AZURE_STATIC_WEB_APPS_API_TOKEN`
+3. Push to `main` (or trigger **Deploy Snack Quest to Azure Static Web Apps (Free)** manually in the Actions tab).
 
 ### Clean Up Azure Resources
 

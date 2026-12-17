@@ -21,6 +21,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\src\SnackQuest\SnackQuest.csproj" />
+    <ProjectReference Include="..\..\src\SnackQuest.Functions\SnackQuest.Functions.csproj" />
   </ItemGroup>
 
 </Project>

@@ -34,10 +34,11 @@ flowchart LR
 | `src/SnackQuest/Models/` | Immutable DTOs & category validation (`all`, `savory`, `sweet`, `drinks`) | `Snack`, `SnackCategory`, `CategoryCounts`, `SnackListResponse`, `SurpriseResponse` |
 | `src/SnackQuest/Data/` | Immutable 9-item snack catalog (3 per category) | `SnackCatalog.Items` |
 | `src/SnackQuest/Services/` | Category filtering, precomputed counts, repeat-aware random selection | `ISnackService`, `SnackService` |
-| `src/SnackQuest/wwwroot/` | Cream-and-orange UI, vendored jQuery, 9 local PNG food illustrations | `index.html`, `css/styles.css`, `js/app.js`, `images/*.png` |
-| `tests/SnackQuest.Tests/` | Unit tests (`SnackService`) & integration tests (`WebApplicationFactory<Program>`) | `SnackServiceTests.cs`, `SnacksApiTests.cs` |
-| `scripts/` | `$0` Azure App Service Free (`F1`, Linux `DOTNETCORE:10.0`) CLI deploy, OIDC bootstrap & cleanup | `deploy-azure.ps1`, `setup-github-oidc.ps1`, `cleanup-azure.ps1` |
-| `.github/workflows/` | Passwordless GitHub Actions OIDC CI/CD (`azure/login@v2` + `azure/webapps-deploy@v3`) | `deploy-azure.yml` |
+| `src/SnackQuest/wwwroot/` | Cream-and-orange UI, vendored jQuery, 9 local PNG food illustrations, `staticwebapp.config.json` | `index.html`, `css/styles.css`, `js/app.js`, `images/*.png`, `staticwebapp.config.json` |
+| `src/SnackQuest.Functions/` | `.NET 10` Isolated Azure Functions (`dotnet-isolated:10.0`) reusing `ISnackService` for SWA Free hosting | `Program.cs`, `SnackFunctions.cs`, `host.json` |
+| `tests/SnackQuest.Tests/` | Unit tests (`SnackService`, `SnackFunctions`) & integration tests (`WebApplicationFactory<Program>`) | `SnackServiceTests.cs`, `SnacksApiTests.cs`, `SnackFunctionsTests.cs` |
+| `scripts/` | `$0` Azure App Service (`F1`), OIDC bootstrap, Azure Static Web Apps (`Free`) setup & cleanup | `deploy-azure.ps1`, `setup-github-oidc.ps1`, `setup-azure-swa.ps1`, `cleanup-azure.ps1` |
+| `.github/workflows/` | CI/CD workflows for App Service `F1` (OIDC) and Azure Static Web Apps (`Free`) | `deploy-azure.yml`, `deploy-azure-swa.yml` |
 | `docs/` | Public technical documentation | `docs/README.md`, `docs/architecture.md` |
 
 ---
