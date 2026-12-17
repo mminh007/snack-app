@@ -129,4 +129,38 @@ public class SnacksApiTests : IClassFixture<WebApplicationFactory<Program>>
         using var doc = JsonDocument.Parse(await response.Content.ReadAsStringAsync());
         Assert.Equal("ok", doc.RootElement.GetProperty("status").GetString());
     }
+
+    [Fact]
+    public async Task AllCatalogImages_Return200Png_WithNonEmptyBody()
+    {
+        var listResponse = await _client.GetAsync("/api/snacks");
+        Assert.Equal(HttpStatusCode.OK, listResponse.StatusCode);
+
+        using var doc = JsonDocument.Parse(await listResponse.Content.ReadAsStringAsync());
+        var items = doc.RootElement.GetProperty("items");
+        Assert.Equal(9, items.GetArrayLength());
+
+        foreach (var item in items.EnumerateArray())
+        {
+            var imageUrl = item.GetProperty("imageUrl").GetString();
+            Assert.False(string.IsNullOrWhiteSpace(imageUrl));
+
+            var imgResponse = await _client.GetAsync(imageUrl);
+            Assert.Equal(HttpStatusCode.OK, imgResponse.StatusCode);
+            Assert.Equal("image/png", imgResponse.Content.Headers.ContentType?.MediaType);
+
+            var bytes = await imgResponse.Content.ReadAsByteArrayAsync();
+            Assert.True(bytes.Length > 1000, $"Expected non-empty PNG for {imageUrl}, got {bytes.Length} bytes.");
+        }
+    }
+
+    [Fact]
+    public async Task LocalJQueryAsset_Returns200JavaScript()
+    {
+        var response = await _client.GetAsync("/lib/jquery/jquery-3.7.1.min.js");
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        var body = await response.Content.ReadAsStringAsync();
+        Assert.Contains("jQuery", body, StringComparison.Ordinal);
+    }
 }
