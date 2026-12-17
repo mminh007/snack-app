@@ -36,7 +36,8 @@ flowchart LR
 | `src/SnackQuest/Services/` | Category filtering, precomputed counts, repeat-aware random selection | `ISnackService`, `SnackService` |
 | `src/SnackQuest/wwwroot/` | Cream-and-orange UI, vendored jQuery, 9 local PNG food illustrations | `index.html`, `css/styles.css`, `js/app.js`, `images/*.png` |
 | `tests/SnackQuest.Tests/` | Unit tests (`SnackService`) & integration tests (`WebApplicationFactory<Program>`) | `SnackServiceTests.cs`, `SnacksApiTests.cs` |
-| `scripts/` | `$0` Azure App Service Free (`F1`, Linux `DOTNETCORE:10.0`) CLI deployment & cleanup | `deploy-azure.ps1`, `cleanup-azure.ps1` |
+| `scripts/` | `$0` Azure App Service Free (`F1`, Linux `DOTNETCORE:10.0`) CLI deploy, OIDC bootstrap & cleanup | `deploy-azure.ps1`, `setup-github-oidc.ps1`, `cleanup-azure.ps1` |
+| `.github/workflows/` | Passwordless GitHub Actions OIDC CI/CD (`azure/login@v2` + `azure/webapps-deploy@v3`) | `deploy-azure.yml` |
 | `docs/` | Public technical documentation | `docs/README.md`, `docs/architecture.md` |
 
 ---
@@ -53,7 +54,7 @@ flowchart LR
 
 - **Controller-Based `.NET 10` Web API:** Classic `[ApiController]` + `[HttpGet]` controllers cleanly separate HTTP routing/status handling from domain logic, with non-`GET` methods returning `405 Method Not Allowed`.
 - **Strict Immutability & Offline Assets:** Catalog items are sealed C# `record`s stored in `ImmutableArray<Snack>`; all 9 illustrations and jQuery 3.7.1 are checked into `wwwroot/` so runtime has zero external CDN, DB, or AI API dependencies.
-- **Zero-Cost Azure Hosting (`F1`):** `scripts/deploy-azure.ps1` provisions Azure App Service Linux `--sku F1` (`DOTNETCORE:10.0`), constrained to `$0/month` (60 CPU min/day, idle sleep/cold start).
+- **Zero-Cost Azure Hosting (`F1`) & Passwordless OIDC:** `scripts/deploy-azure.ps1` supports direct terminal zip deploys, while `scripts/setup-github-oidc.ps1` + `.github/workflows/deploy-azure.yml` enable passwordless GitHub Actions OIDC (`Website Contributor` scoped to `rg-snack-quest`) on Entra ID Free + App Service Linux `--sku F1` (`DOTNETCORE:10.0`, `$0/month`).
 
 ---
 

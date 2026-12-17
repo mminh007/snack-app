@@ -1,0 +1,79 @@
+name: Deploy Snack Quest to Azure (F1 OIDC)
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+concurrency:
+  group: snack-quest-azure-deploy
+  cancel-in-progress: false
+
+permissions:
+  id-token: write
+  contents: read
+
+jobs:
+  build-test-deploy:
+    name: Build, Test & Deploy (.NET 10 -> App Service F1)
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup .NET 10 SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "10.0.x"
+
+      - name: Restore dependencies
+        run: dotnet restore SnackQuest.sln
+
+      - name: Run unit & integration tests
+        run: dotnet test SnackQuest.sln --no-restore --configuration Release
+
+      - name: Publish Release package
+        run: dotnet publish src/SnackQuest/SnackQuest.csproj --no-restore --configuration Release --output ./publish
+
+      - name: Verify AZURE_WEBAPP_NAME variable is configured
+        env:
+          WEBAPP_NAME: ${{ vars.AZURE_WEBAPP_NAME }}
+        run: |
+          if [ -z "$WEBAPP_NAME" ]; then
+            echo "::error::Repository variable AZURE_WEBAPP_NAME is not set. Run ./scripts/setup-github-oidc.ps1 and configure GitHub Actions secrets/variables."
+            exit 1
+          fi
+
+      - name: Sign in to Azure via OIDC (passwordless)
+        uses: azure/login@v2
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Deploy to Azure App Service Free (F1)
+        uses: azure/webapps-deploy@v3
+        with:
+          app-name: ${{ vars.AZURE_WEBAPP_NAME }}
+          package: ./publish
+
+      - name: Verify /health endpoint (allowing F1 cold-start grace)
+        env:
+          WEBAPP_NAME: ${{ vars.AZURE_WEBAPP_NAME }}
+        run: |
+          HEALTH_URL="https://${WEBAPP_NAME}.azurewebsites.net/health"
+          echo "Probing ${HEALTH_URL}..."
+          for i in 1 2 3 4 5; do
+            if BODY=$(curl -fsS --max-time 20 "$HEALTH_URL"); then
+              echo "Health response: $BODY"
+              if echo "$BODY" | grep -q '"status":"ok"'; then
+                echo "Deployment verified: https://${WEBAPP_NAME}.azurewebsites.net"
+                exit 0
+              fi
+            fi
+            echo "Attempt ${i}/5 waiting for F1 cold start..."
+            sleep 6
+          done
+          echo "::warning::App deployed, but /health did not respond within grace window (F1 cold start)."

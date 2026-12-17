@@ -18,8 +18,11 @@ A zero-cost Microsoft Azure learning demo built with **ASP.NET Core (`.NET 10 LT
 ├── src/SnackQuest/          # .NET 10 Controller Web API + wwwroot/ frontend & 9 PNG illustrations
 ├── tests/SnackQuest.Tests/  # xUnit unit + WebApplicationFactory integration tests
 ├── scripts/
-│   ├── deploy-azure.ps1     # Step-by-step $0 Azure App Service F1 Linux CLI deploy
-│   └── cleanup-azure.ps1    # Delete Azure resource group cleanly
+│   ├── deploy-azure.ps1      # Step-by-step $0 Azure App Service F1 Linux CLI deploy
+│   ├── setup-github-oidc.ps1 # One-time $0 Entra ID OIDC setup for GitHub Actions
+│   └── cleanup-azure.ps1     # Delete Azure resource group cleanly
+├── .github/workflows/
+│   └── deploy-azure.yml      # Passwordless OIDC CI/CD (push to main + manual trigger)
 └── docs/
     ├── README.md
     └── architecture.md      # Living system architecture & contracts
@@ -42,6 +45,8 @@ dotnet run --project src/SnackQuest/SnackQuest.csproj
 
 ## Zero-Cost Azure Deployment (`App Service F1`)
 
+### Option A — Deploy directly from your terminal (`az` CLI)
+
 1. Sign in to Azure:
    ```powershell
    az login
@@ -51,10 +56,24 @@ dotnet run --project src/SnackQuest/SnackQuest.csproj
    ./scripts/deploy-azure.ps1 -Location eastus
    ```
    *(Pass `-AppName <unique-name>` if you want a specific `https://<app-name>.azurewebsites.net` hostname.)*
-3. Clean up all Azure resources when done:
+
+### Option B — Passwordless GitHub Actions + Azure OIDC (`$0/month`)
+
+1. Run the one-time Entra ID OIDC bootstrap script locally (creates/reuses the `F1` Web App, Entra ID App Registration + Federated Credential for `mminh007/snack-app` `main`, and assigns `Website Contributor` scoped to `rg-snack-quest`):
    ```powershell
-   ./scripts/cleanup-azure.ps1
+   az login
+   ./scripts/setup-github-oidc.ps1 -Location eastus
    ```
+2. Add the printed values in GitHub repository settings (no static passwords or client secrets):
+   - **Secrets:** `AZURE_CLIENT_ID`, `AZURE_TENANT_ID`, `AZURE_SUBSCRIPTION_ID`
+   - **Variable:** `AZURE_WEBAPP_NAME`
+3. Push to `main` (or trigger **Deploy Snack Quest to Azure (F1 OIDC)** manually in the Actions tab).
+
+### Clean Up Azure Resources
+
+```powershell
+./scripts/cleanup-azure.ps1
+```
 
 > **Free Tier (`F1`) Limits:** 60 CPU minutes/day, shared 1 GB RAM, and automatic idle sleep (expect a short cold start after inactivity).
 
